@@ -7,6 +7,7 @@ Nothing outside this module needs to know which concrete adapters are in use.
 from vespagent.application.orchestration import Orchestrator
 from vespagent.infrastructure.agents.facilitator import FacilitatorAgent
 from vespagent.infrastructure.agents.modeler import ModelerAgent
+from vespagent.infrastructure.store.sessions import FileSessionRepository
 from vespagent.wiring.config import VespaSettings
 
 
@@ -30,4 +31,5 @@ def create_orchestrator(settings: VespaSettings | None = None) -> Orchestrator:
     return Orchestrator(
         facilitator=FacilitatorAgent(settings.facilitator),
         modeler=ModelerAgent(settings.modeler),
+        repository=FileSessionRepository(settings.sessions_dir),
     )

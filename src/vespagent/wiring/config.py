@@ -16,6 +16,8 @@ Provider credentials/endpoints use each provider's native variables — e.g.
 root loads from `.env` into the process environment (see `factories.py`).
 """
 
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,6 +28,9 @@ class VespaSettings(BaseSettings):
 
     default_model: str = "anthropic:claude-opus-5"
     """Pydantic AI `provider:model` string used by every role without an override."""
+
+    sessions_dir: Path = Path("sessions")
+    """Directory where interview sessions are stored, one JSON file per session."""
 
     facilitator_model: str | None = None
     """Optional override for the Facilitator role."""

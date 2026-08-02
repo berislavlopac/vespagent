@@ -37,6 +37,16 @@ class StubModeler:
         return self.output
 
 
+class StubSessionRepository:
+    """Records every session passed to `save`, most recent last."""
+
+    def __init__(self) -> None:
+        self.saved: list[Session] = []
+
+    def save(self, session: Session) -> None:
+        self.saved.append(session)
+
+
 def _run(coro):  # noqa: F841
     return asyncio.run(coro)
 
@@ -152,3 +162,39 @@ class TestTurn:
         _run(orch.turn("Answer two.", session))
         # start: 1 facilitator; turn 1: 1 expert + 1 facilitator; turn 2: same
         assert session.turn_count == 5
+
+
+class TestPersistence:
+    def _orchestrator_with_repository(self) -> tuple[Orchestrator, StubSessionRepository]:
+        repository = StubSessionRepository()
+        orch = Orchestrator(
+            facilitator=StubFacilitator(),
+            modeler=StubModeler(),
+            repository=repository,
+        )
+        return orch, repository
+
+    def test_start_saves_the_session(self):
+        orch, repository = self._orchestrator_with_repository()
+        _, session = _run(orch.start("order fulfilment"))
+        assert repository.saved == [session]
+
+    def test_every_turn_saves_the_session(self):
+        orch, repository = self._orchestrator_with_repository()
+        _, session = _run(orch.start("order fulfilment"))
+        _run(orch.turn("Answer one.", session))
+        _run(orch.turn("Answer two.", session))
+        assert repository.saved == [session, session, session]
+
+    def test_turn_saves_after_recording_the_full_exchange(self):
+        orch, repository = self._orchestrator_with_repository()
+        _, session = _run(orch.start("order fulfilment"))
+        _run(orch.turn("Answer.", session))
+        # By save time the turn's expert input and next question are both recorded.
+        assert repository.saved[-1].turn_count == 3
+
+    def test_orchestrator_works_without_a_repository(self):
+        orch, _, _ = _orchestrator()
+        _, session = _run(orch.start("order fulfilment"))
+        question = _run(orch.turn("Answer.", session))
+        assert question == "What happens next?"

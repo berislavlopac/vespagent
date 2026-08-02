@@ -57,3 +57,6 @@ ENV/
 
 # macOS
 .DS_Store
+
+# VESPA saved sessions
+sessions/

@@ -16,3 +16,11 @@ class ModelNotFoundError(DomainError):
     def __init__(self, model_id: object) -> None:
         super().__init__(f"no domain model with id '{model_id}'")
         self.model_id = model_id
+
+
+class SessionNotFoundError(DomainError):
+    """Raised by a `SessionRepository` when no session with the requested id exists."""
+
+    def __init__(self, session_id: object) -> None:
+        super().__init__(f"no session with id '{session_id}'")
+        self.session_id = session_id

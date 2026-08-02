@@ -34,6 +34,7 @@ async def _run(orchestrator: Orchestrator) -> None:
 
     print("\nStarting session…\n")
     question, session = await orchestrator.start(subject)
+    print(f"(session {session.id} — saved after every turn)\n")
 
     while True:
         print(f"VESPA: {question}\n")
