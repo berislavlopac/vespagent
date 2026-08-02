@@ -6,6 +6,7 @@ Facilitator speaks; the Modeler works silently in the background.
 """
 
 import asyncio
+import readline  # noqa: F401  # side effect only: line editing + history for input()
 
 from vespagent.application.orchestration import Orchestrator
 from vespagent.domain.session import Session
@@ -46,7 +47,10 @@ async def _run(orchestrator: Orchestrator) -> None:
             print("(empty response — ending session)")
             break
 
+        notice = "VESPA is thinking…"
+        print(notice, end="", flush=True)
         question = await orchestrator.turn(answer, session)
+        print(f"\r{' ' * len(notice)}\r", end="")
         _print_model(session)
 
     print("\nFinal model:")
