@@ -7,7 +7,7 @@ Models are Pydantic AI `provider:model` strings; the provider prefix selects the
 client (`anthropic`, `google`, `openai`, `ollama`, …). Override via environment
 variables (prefix `VESPA_`) or a `.env` file:
 
-  VESPA_DEFAULT_MODEL=anthropic:claude-opus-4-8   (default for every role)
+  VESPA_DEFAULT_MODEL=anthropic:claude-opus-5   (default for every role)
   VESPA_FACILITATOR_MODEL=google:gemini-2.5-pro   (optional per-role override)
   VESPA_MODELER_MODEL=ollama:qwen3:14b            (optional per-role override)
 
@@ -24,7 +24,7 @@ class VespaSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="VESPA_", env_file=".env", extra="ignore")
 
-    default_model: str = "anthropic:claude-opus-4-8"
+    default_model: str = "anthropic:claude-opus-5"
     """Pydantic AI `provider:model` string used by every role without an override."""
 
     facilitator_model: str | None = None

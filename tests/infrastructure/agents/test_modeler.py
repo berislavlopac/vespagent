@@ -28,7 +28,7 @@ def _run(coro):  # noqa: F841
 
 class TestModelerAgentSchema:
     def test_returns_modeler_output(self):
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(custom_output_args={"new_events": [], "new_commands": []})
         session = _session()
         session.record_expert_turn("Nothing new here.")
@@ -39,7 +39,7 @@ class TestModelerAgentSchema:
         assert isinstance(result, ModelerOutput)
 
     def test_empty_output_is_valid(self):
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(custom_output_args={"new_events": [], "new_commands": []})
         session = _session()
         session.record_expert_turn("Yes.")
@@ -49,7 +49,7 @@ class TestModelerAgentSchema:
         assert result.new_commands == []
 
     def test_new_events_deserialise_as_event_names(self):
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(
             custom_output_args={
                 "new_events": [{"value": "OrderPlaced"}, {"value": "PaymentReceived"}],
@@ -68,7 +68,7 @@ class TestModelerAgentSchema:
         assert result.new_events[1].value == "PaymentReceived"
 
     def test_new_commands_deserialise_as_command_names(self):
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(
             custom_output_args={
                 "new_events": [],
@@ -86,7 +86,7 @@ class TestModelerAgentSchema:
         assert result.new_commands[0].value == "PlaceOrder"
 
     def test_both_events_and_commands_together(self):
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(
             custom_output_args={
                 "new_events": [{"value": "OrderPlaced"}],
@@ -103,7 +103,7 @@ class TestModelerAgentSchema:
     def test_event_name_validation_rejects_blank(self):
         """EventName must not be blank — Pydantic AI exhausts retries when validation
         fails on every attempt, surfacing as UnexpectedModelBehavior."""
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(
             custom_output_args={
                 "new_events": [{"value": "   "}],
@@ -120,7 +120,7 @@ class TestModelerAgentSchema:
 
     def test_works_on_session_with_existing_model_content(self):
         """Modeler must still run cleanly when the domain model already has events."""
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         session = _session()
         session.domain_model.add_event(EventName(value="OrderPlaced"))
         session.record_expert_turn("The shipment is dispatched.")
@@ -136,7 +136,7 @@ class TestModelerAgentSchema:
 
     def test_output_is_frozen(self):
         """ModelerOutput is a ValueObject — must be immutable."""
-        agent = ModelerAgent(model="anthropic:claude-opus-4-8")
+        agent = ModelerAgent(model="anthropic:claude-opus-5")
         test_model = TestModel(custom_output_args={"new_events": [], "new_commands": []})
         session = _session()
         session.record_expert_turn("Nothing.")

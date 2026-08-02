@@ -15,7 +15,7 @@ def _settings(**kwargs: str) -> VespaSettings:
 
 class TestDefaults:
     def test_default_model(self):
-        assert _settings().default_model == "anthropic:claude-opus-4-8"
+        assert _settings().default_model == "anthropic:claude-opus-5"
 
     def test_role_overrides_default_to_none(self):
         settings = _settings()
@@ -40,7 +40,7 @@ class TestRoleResolution:
 
     def test_override_does_not_affect_other_role(self):
         settings = _settings(modeler_model="ollama:qwen3:14b")
-        assert settings.facilitator == "anthropic:claude-opus-4-8"
+        assert settings.facilitator == "anthropic:claude-opus-5"
 
 
 class TestEnvironment:
